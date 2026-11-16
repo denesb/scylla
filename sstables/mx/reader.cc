@@ -434,6 +434,11 @@ public:
     data_consumer::proceed consume_complex_column_start(const sstables::column_translation::column_info& column_info,
                                                  tombstone tomb) {
         sstlog.trace("mp_row_consumer_m {}: consume_complex_column_start({}, {})", fmt::ptr(this), column_info.id, tomb);
+        if (column_info.id && tomb && tomb.timestamp <= get_column_definition(column_info.id).dropped_at()) {
+            // The tombstone belongs to a dropped incarnation of the column, just like
+            // the cells which are filtered out in consume_column().
+            tomb = {};
+        }
         _cm.emplace(tomb);
         return data_consumer::proceed::yes;
     }
@@ -446,7 +451,7 @@ public:
         }
         if (column_id) {
             const column_definition& column_def = get_column_definition(column_id);
-            if (!_cm->empty() || (_cm->tombstone() && _cm->tombstone().timestamp > column_def.dropped_at())) {
+            if (!_cm->empty()) {
                 check_schema_mismatch(column_info, column_def);
                 _cells.push_back({column_def.id, std::move(*_cm).finish()});
             }
