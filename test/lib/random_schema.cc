@@ -495,9 +495,8 @@ data_value generate_date_value(std::mt19937& engine, size_t, size_t) {
     return data_value(date_type_native_type{pt(pt::duration(x))});
 }
 
-data_value generate_timeuuid_value(std::mt19937&, size_t, size_t) {
-    // FIXME: respect the passed engine.
-    auto b = tests::random::get_bytes(16);
+data_value generate_timeuuid_value(std::mt19937& engine, size_t, size_t) {
+    auto b = tests::random::get_bytes(16, engine);
     b[6] = (b[6] & 0x0F) | 0x10; // version 1
     return timeuuid_type->deserialize(b);
 }
