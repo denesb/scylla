@@ -275,6 +275,10 @@ add_scylla_test(sstable_conforms_to_mutation_source_test
   KIND SEASTAR)
 add_scylla_test(sstable_datafile_test
   KIND SEASTAR)
+add_scylla_test(sstable_format_test
+  KIND SEASTAR
+  LIBRARIES
+    encryption)
 add_scylla_test(sstable_generation_test
   KIND BOOST)
 add_scylla_test(sstable_inexact_index_test
